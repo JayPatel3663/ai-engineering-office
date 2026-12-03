@@ -25,6 +25,18 @@
 - The gates are instructions Claude follows, plus a pattern-matching hook. They are not server-enforced. A determined workaround, such as a script that pushes, can get past the hook.
 - No dashboard and no database history. The app branch covers those if they are needed later.
 
+## ADR-011: Local dashboard with live agent activity and CEO messages (2026-12-03, CEO request)
+
+**Decision.** Add `/ai-office:office-dashboard`, a stdlib Python server on 127.0.0.1. A second hook (`hooks/activity.py`, on PreToolUse, PostToolUse, SubagentStart/Stop, UserPromptSubmit and Stop) records one redacted line per action to `.ai-office/activity.jsonl`. It also delivers the CEO's dashboard messages as `additionalContext`, to the addressed agent's next tool call or to the office.
+
+**Why.** The CEO wants to watch each agent's work and steer it without leaving the browser. Hooks are the only supported way to see subagent activity and inject context from outside the chat. A live run (claude 2.1.335) confirmed that `agent_type`/`agent_id` appear on subagent tool events and that PostToolUse/UserPromptSubmit context reaches the model.
+
+**Consequences.**
+- The dashboard is no longer read-only. It appends to `.ai-office/inbox.jsonl`, behind a Host check, an Origin check and a per-run token.
+- Messages are HMAC-signed with a key in `~/.claude/ai-office/inbox.key` (0600) and bound to the project path. The hook delivers only verified messages from the last 7 days, so a committed inbox in a cloned repo is ignored.
+- Activity is local, redacted text. It is not proof of work. The gates still need recorded commands and exit codes.
+- Delivery happens at the next tool call or prompt. A session that is idle gets the message when the CEO next types.
+
 ## Assumptions (change if wrong)
 
 - A1. Single human user (the CEO). RBAC has `ceo` and `viewer` roles, extensible later.

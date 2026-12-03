@@ -11,4 +11,6 @@
 | R7 | Too many always-on plugins cost context tokens (Cloudflare ~2.3k, Caveman ~2k, Ponytail ~0.6k per session) | High | Low | Measure with `/caveman-stats`. Disable unused ones per `skills-and-plugins.md` §6. | CTO | Open |
 | R8 | Plugin or skill supply-chain compromise on update | Low | High | Pins, hashes, review-before-bump, telemetry off | CTO | Mitigated |
 | R9 | gstack's browser bootstrap failed in this cloud container, so `/qa` and `/browse` can't drive a browser here | High | Low | Use Playwright MCP. Re-run gstack setup on the CEO machine. | devops | Open |
+| R11 | Dashboard message used to inject instructions into agents | Low | High | Signed with a key outside the project, bound to the project path, 127.0.0.1 only, Host/Origin/token checks (ADR-011). Anyone who can write files as the CEO's user is out of scope. | security | Mitigated |
+| R12 | Activity log leaks a secret from a command line | Med | Med | Redaction of common token/password/key forms, 160-char cap, git-ignored file. Redaction is best-effort. | security | Mitigated |
 | R10 | Pattern-based command gating can be bypassed by obfuscation | Med | High | Defense in depth: scope diff, no prod credentials in the worker env, human review before merge, containers in Phase 5 | security | Accepted until Phase 5 |
