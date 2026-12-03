@@ -4,6 +4,16 @@ Legend: NOT_STARTED / IN_PROGRESS / BLOCKED / VERIFIED. **VERIFIED requires link
 
 Last updated: 2026-12-03
 
+## Plugin `ai-office` v0.1.0 (ADR-010)
+| Requirement | Status | Evidence (2026-12-03) |
+|---|---|---|
+| Plugin and marketplace manifests valid | VERIFIED | `claude plugin validate plugins/ai-office`: "Validation passed" (warning: no icon). `claude plugin validate .`: "Validation passed". |
+| 20 agents load in Claude Code | VERIFIED | `claude -p --plugin-dir plugins/ai-office` listed all 20 `ai-office:*` subagents. |
+| Skills load | VERIFIED | Same run listed `office`, `office-review`, `office-status`. `office-ship` is user-only by design (`disable-model-invocation`). |
+| Safety hook: blocks / asks / allows | VERIFIED | `python3 -m unittest discover -s plugins/ai-office/tests`: 6 tests OK. Live: with `Bash(git push:*)` pre-allowed, the session still got "AI Office gate: CEO approval needed (git push)." |
+| End-to-end run of `/ai-office:office` on a real request | NOT_STARTED | Next: run it on a sample project on the CEO's machine. |
+| Standalone app (P1-04..06) | PARKED | Branch `app/milestone-2`: 205 tests passed on SQLite and PostgreSQL 16, ruff and mypy clean. Not merged. |
+
 ## Toolchain (Addendum)
 | Requirement | Status | Evidence |
 |---|---|---|

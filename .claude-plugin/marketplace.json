@@ -1,0 +1,17 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "ai-office",
+  "description": "AI Engineering Office: a team of 20 specialist agents with CEO approval gates.",
+  "owner": {
+    "name": "Jay Patel",
+    "url": "https://github.com/JayPatel3663"
+  },
+  "plugins": [
+    {
+      "name": "ai-office",
+      "description": "20 specialist agents (plan, build, review, test, secure, release), an orchestrator skill, a task board and a safety hook that asks the CEO before risky commands.",
+      "source": "./plugins/ai-office",
+      "category": "development"
+    }
+  ]
+}

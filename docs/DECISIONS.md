@@ -14,6 +14,17 @@
 | ADR-008 | Local-only (127.0.0.1) until Phase 5 hardening + CEO approval | Spec security section | Exposed dev server |
 | ADR-009 | Default communication: Ponytail Full + Caveman (base level). Stop caveman for specs, ADRs, security and audit docs. | CEO override 2026-12-03 for token savings | Caveman off (spec default) |
 
+## ADR-010: Deliver the office as a Claude Code plugin first (2026-12-03, CEO decision)
+
+**Context.** The CEO chose to use the office as a plugin inside Claude Code, as soon as possible.
+
+**Decision.** Ship `plugins/ai-office`, installable through the repo's marketplace (`.claude-plugin/marketplace.json`). It contains 20 agents, four skills (`office`, `office-status`, `office-review`, `office-ship`), a markdown task board in `.ai-office/`, and a PreToolUse hook (`hooks/gate.py`) that blocks or asks before risky commands. The standalone control plane (Phase 1 milestone 2: auth, task API, event log) is parked on branch `app/milestone-2`. It is unmerged and resumable.
+
+**Consequences.**
+- Runs on the CEO's subscription with no server.
+- The gates are instructions Claude follows, plus a pattern-matching hook. They are not server-enforced. A determined workaround, such as a script that pushes, can get past the hook.
+- No dashboard and no database history. The app branch covers those if they are needed later.
+
 ## Assumptions (change if wrong)
 
 - A1. Single human user (the CEO). RBAC has `ceo` and `viewer` roles, extensible later.
@@ -26,7 +37,7 @@
 
 | ID | Question | Recommendation |
 |---|---|---|
-| **D1** | Agent runs on your **Claude subscription login** (CLI backend, no extra cost) or a **separately billed API key** (Agent SDK)? | **CLI + subscription** now. Keep the SDK as optional backend B. |
+| **D1** | Agent runs on your **Claude subscription login** (CLI backend, no extra cost) or a **separately billed API key** (Agent SDK)? | **Decided 2026-12-03: subscription.** The plugin runs inside the CEO's own Claude Code. |
 | **D2** | Where should the code live? This cloud container is temporary, so it needs a GitHub repo to push to. | Create an empty private repo (e.g. `ai-engineering-office`) and give me its name |
 | **D3** | GitHub integration in Phase 4 (PRs from agents, gated)? | Yes, with a fine-grained token scoped to the one repo. Later. |
 | **D4** | Will client projects deploy to Cloudflare? (decides whether cloudflare:* skills get assigned and connected) | Decide per project. Keep the plugin, stay unconnected. |

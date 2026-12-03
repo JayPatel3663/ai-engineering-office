@@ -4,9 +4,21 @@ A multi-agent software engineering office run through Claude Code. A human CEO a
 
 **Status:** Phase 1 in progress. See [`docs/IMPLEMENTATION_STATUS.md`](docs/IMPLEMENTATION_STATUS.md). Only what's listed there as VERIFIED works.
 
+## Install the plugin
+
+In Claude Code:
+
+```
+/plugin marketplace add JayPatel3663/ai-engineering-office
+/plugin install ai-office@ai-office
+```
+
+Then run `/ai-office:office <what you want built>`. See [`plugins/ai-office/README.md`](plugins/ai-office/README.md).
+
 ## Layout
 | Path | What |
 |---|---|
+| `plugins/ai-office/` | **The Claude Code plugin**: 20 agents, office skills, safety hook |
 | `MASTER_BUILD.md` | The build specification |
 | `docs/` | Phase 0 audit, architecture, threat model, agent roster, backlog, decisions, risks, toolchain register |
 | `backend/` | Control plane API (FastAPI, SQLAlchemy, Alembic) |
