@@ -17,6 +17,7 @@ from sqlalchemy import (
     Date,
     DateTime,
     ForeignKey,
+    Index,
     Integer,
     Numeric,
     String,
@@ -67,6 +68,17 @@ class User(Base):
     password_hash: Mapped[str] = mapped_column(String(255))
     role: Mapped[UserRole] = mapped_column(enum_col(UserRole, "user_role"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class UserSession(Base):
+    """Login session. Only hashes are stored: a DB leak does not leak live cookies."""
+
+    __tablename__ = "user_sessions"
+    id_hash: Mapped[str] = mapped_column(String(64), primary_key=True)  # sha256(cookie)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    csrf_hash: Mapped[str] = mapped_column(String(64))  # sha256(csrf token)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
 class Project(Base):
@@ -181,9 +193,14 @@ class Run(Base):
 
 
 class Event(Base):
-    """Append-only audit log. Immutability trigger + hash chain arrive in P1-06."""
+    """Append-only audit log. DB triggers reject UPDATE/DELETE (migration 0002).
+
+    Each row's `hash` covers its content and `prev_hash`, so an edit or a removed row breaks
+    the chain (`python -m app.cli verify-audit`). The unique `prev_hash` forbids forks.
+    """
 
     __tablename__ = "events"
+    __table_args__ = (Index("uq_events_prev_hash", "prev_hash", unique=True),)
     id: Mapped[int] = mapped_column(
         BigInteger().with_variant(Integer, "sqlite"), primary_key=True, autoincrement=True
     )

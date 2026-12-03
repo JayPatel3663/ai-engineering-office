@@ -13,6 +13,12 @@ class Settings(BaseSettings):
     # Execution-plane limits (enforced from Phase 3).
     max_concurrent_runs: int = 3
     heartbeat_interval_seconds: int = 30
+    # Auth (P1-04).
+    session_ttl_hours: int = 12
+    # False while bound to 127.0.0.1 over plain HTTP. Phase 5 (HTTPS) sets True.
+    cookie_secure: bool = False
+    login_max_failures: int = 5
+    login_window_seconds: int = 900
 
 
 @lru_cache

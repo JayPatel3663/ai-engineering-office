@@ -4,9 +4,6 @@ Runs on SQLite always; also on PostgreSQL when OFFICE_TEST_PG_ADMIN_URL is set
 (e.g. postgresql+psycopg://office@127.0.0.1:55432/postgres). CI sets it.
 """
 
-import os
-import uuid
-from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
@@ -21,33 +18,20 @@ from app.models import Base
 
 BACKEND = Path(__file__).resolve().parents[1]
 EXPECTED_TABLES = {
-    "users", "projects", "milestones", "agents", "tasks", "task_dependencies",
-    "runs", "events", "evidence", "reviews", "approvals", "api_tokens",
-}  # fmt: skip
-
-
-def _pg_url() -> Iterator[str]:
-    admin = os.environ.get("OFFICE_TEST_PG_ADMIN_URL")
-    if not admin:
-        pytest.skip("OFFICE_TEST_PG_ADMIN_URL not set")
-    name = f"office_test_{uuid.uuid4().hex[:8]}"
-    eng = create_engine(admin, isolation_level="AUTOCOMMIT")
-    with eng.connect() as c:
-        c.execute(text(f'CREATE DATABASE "{name}"'))
-    try:
-        yield admin.rsplit("/", 1)[0] + "/" + name
-    finally:
-        with eng.connect() as c:
-            c.execute(text(f'DROP DATABASE IF EXISTS "{name}" WITH (FORCE)'))
-        eng.dispose()
-
-
-@pytest.fixture(params=["sqlite", "postgresql"])
-def db_url(request: pytest.FixtureRequest, tmp_path: Path) -> Iterator[str]:
-    if request.param == "sqlite":
-        yield f"sqlite:///{tmp_path}/mig.db"
-    else:
-        yield from _pg_url()
+    "users",
+    "projects",
+    "milestones",
+    "agents",
+    "tasks",
+    "task_dependencies",
+    "runs",
+    "events",
+    "evidence",
+    "reviews",
+    "approvals",
+    "api_tokens",
+    "user_sessions",
+}
 
 
 def _cfg(url: str) -> Config:
