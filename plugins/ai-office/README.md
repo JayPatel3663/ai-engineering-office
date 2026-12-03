@@ -28,9 +28,19 @@ It runs on your Claude subscription, on your computer. There's no server and no 
 | `/ai-office:office-status` | What's done, in progress, blocked, and what needs you |
 | `/ai-office:office-review <task ID>` | Runs the tests, independent review, QA and (if risky) security audit before a task can be done |
 | `/ai-office:office-ship` | Release checklist, notes and rollback plan, then asks you before any push or deploy |
+| `/ai-office:office-dashboard [port]` | Opens a live board in your browser at http://127.0.0.1:8765. Only reachable from your computer, read-only, refreshes every 3 seconds |
 | `/ai-office:untangle-codebase [area]` | Deep cleanup of the whole codebase: finds copied logic, hidden and needless coupling, dead code and one-off special cases, redesigns them, and keeps going until nothing worth fixing is left. Run it on a new branch with passing tests. |
 
 The board lives in `.ai-office/board.md` and the history in `.ai-office/log.md` in your project.
+
+## Dashboard
+
+`/ai-office:office-dashboard` starts a small web page on your computer that shows the board as columns (To do, In progress, Review & test, Blocked, Done), a "Needs you" panel, and recent activity. It updates by itself while the agents work.
+
+- It listens on `127.0.0.1` only and refuses requests for any other host name, so other devices and other websites can't read it.
+- It only reads the two board files. It can't change anything.
+- Pick another port with `/ai-office:office-dashboard 9000`. To stop it, say "stop the dashboard" or close Claude Code.
+- To run it yourself without Claude: `python3 <plugin folder>/dashboard/server.py --dir <your project> --open`
 
 ## The team
 
@@ -72,7 +82,7 @@ If the hook can't read a tool call, it asks rather than letting it through.
 
 The agents use these skills when you have them installed: Superpowers, Ponytail, Code Review and Quality, Code Simplification, Cloudflare Security Audit, UI UX Pro Max, Impeccable, the Playwright MCP and gstack. Everything works without them.
 
-## Test the hook
+## Run the tests
 
 ```bash
 python3 -m unittest discover -s plugins/ai-office/tests

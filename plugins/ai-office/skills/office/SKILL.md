@@ -15,7 +15,12 @@ If `.ai-office/board.md` does not exist, create it:
 
 | ID | Title | Owner | Status | Depends on | Evidence |
 |----|-------|-------|--------|------------|----------|
+
+## Needs the CEO
+- none
 ```
+
+Keep the `## Needs the CEO` list below the table current: pending approvals, tasks at their attempt limit, open questions. The CEO can watch the board live with `/ai-office:office-dashboard`.
 
 Statuses: `backlog → ready → assigned → in_progress → review → testing → done`, plus `blocked`, `changes_requested`, `failed`, `cancelled`. Change a row only along those arrows (and `in_progress → blocked/failed`, `review/testing → changes_requested → assigned`, `failed → ready`, `blocked → ready`). Append every change to `.ai-office/log.md` as `- <ISO time> <ID> <from> -> <to>: <reason>`.
 

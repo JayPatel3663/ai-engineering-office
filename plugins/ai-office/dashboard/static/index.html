@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Office Board</title>
+<link rel="stylesheet" href="/app.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>AI Office <span id="project" class="muted"></span></h1>
+    <p class="muted small"><span id="status-dot" class="dot"></span><span id="updated">Loading…</span></p>
+  </div>
+  <div id="counts" class="counts" aria-label="Task counts"></div>
+</header>
+
+<div id="offline" class="banner" hidden>Lost connection to the dashboard server. Is it still running?</div>
+
+<main>
+  <section id="empty" class="empty" hidden>
+    <h2>No office work yet</h2>
+    <p>Start with <code>/ai-office:office &lt;request&gt;</code> in Claude Code. This page fills in by itself.</p>
+  </section>
+
+  <section id="needs" class="needs" hidden>
+    <h2>Needs you</h2>
+    <ul id="needs-list"></ul>
+  </section>
+
+  <section id="board" class="board" aria-label="Task board"></section>
+
+  <section class="log">
+    <h2>Recent activity</h2>
+    <ol id="log-list" class="log-list"></ol>
+    <p id="log-empty" class="muted small" hidden>No activity logged yet.</p>
+  </section>
+</main>
+
+<footer class="muted small">Read-only view of <code>.ai-office/board.md</code> and <code>log.md</code>. Refreshes every 3 seconds.</footer>
+</body>
+</html>

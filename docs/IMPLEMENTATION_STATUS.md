@@ -12,6 +12,7 @@ Last updated: 2026-12-03
 | Skills load | VERIFIED | Same run listed `office`, `office-review`, `office-status`. `office-ship` is user-only by design (`disable-model-invocation`). |
 | Safety hook: blocks / asks / allows | VERIFIED | `python3 -m unittest discover -s plugins/ai-office/tests`: 6 tests OK. Live: with `Bash(git push:*)` pre-allowed, the session still got "AI Office gate: CEO approval needed (git push)." |
 | v0.2.0: `untangle-codebase` skill (caldoai/skills @ d5b68da, MIT) | VERIFIED | sha256 `b4eb6b51…` matches upstream. `claude --plugin-dir plugins/ai-office plugin details ai-office` lists 5 skills incl. `untangle-codebase`. Validate passed. |
+| v0.3.0: `office-dashboard` (local, read-only, 127.0.0.1) | VERIFIED | `python3 -m unittest discover -s plugins/ai-office/tests`: 14 tests OK (parsing, loopback bind, foreign Host 403, writes 405, no file access outside the 3 assets, port in use). Playwright on a sample board: 7 cards at desktop, dark and 390px phone, no console errors or horizontal scroll, an `<img onerror>` title rendered as text, and an edit to board.md showed up live within 3 s. `claude -p --plugin-dir` loaded the skill with the plugin path filled in. |
 | End-to-end run of `/ai-office:office` on a real request | NOT_STARTED | Next: run it on a sample project on the CEO's machine. |
 | Standalone app (P1-04..06) | PARKED | Branch `app/milestone-2`: 205 tests passed on SQLite and PostgreSQL 16, ruff and mypy clean. Not merged. |
 
