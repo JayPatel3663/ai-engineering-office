@@ -1,8 +1,8 @@
 {
   "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
   "name": "ai-office",
-  "version": "0.1.0",
-  "description": "AI Engineering Office: 20 specialist agents, an orchestrator, a task board in .ai-office/, and a safety hook that asks the CEO before risky commands.",
+  "version": "0.2.0",
+  "description": "AI Engineering Office: 20 specialist agents, an orchestrator, a task board in .ai-office/, a codebase untangling refactor, and a safety hook that asks the CEO before risky commands.",
   "author": {
     "name": "Jay Patel",
     "url": "https://github.com/JayPatel3663"

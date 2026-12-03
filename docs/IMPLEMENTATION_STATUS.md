@@ -11,6 +11,7 @@ Last updated: 2026-12-03
 | 20 agents load in Claude Code | VERIFIED | `claude -p --plugin-dir plugins/ai-office` listed all 20 `ai-office:*` subagents. |
 | Skills load | VERIFIED | Same run listed `office`, `office-review`, `office-status`. `office-ship` is user-only by design (`disable-model-invocation`). |
 | Safety hook: blocks / asks / allows | VERIFIED | `python3 -m unittest discover -s plugins/ai-office/tests`: 6 tests OK. Live: with `Bash(git push:*)` pre-allowed, the session still got "AI Office gate: CEO approval needed (git push)." |
+| v0.2.0: `untangle-codebase` skill (caldoai/skills @ d5b68da, MIT) | VERIFIED | sha256 `b4eb6b51…` matches upstream. `claude --plugin-dir plugins/ai-office plugin details ai-office` lists 5 skills incl. `untangle-codebase`. Validate passed. |
 | End-to-end run of `/ai-office:office` on a real request | NOT_STARTED | Next: run it on a sample project on the CEO's machine. |
 | Standalone app (P1-04..06) | PARKED | Branch `app/milestone-2`: 205 tests passed on SQLite and PostgreSQL 16, ruff and mypy clean. Not merged. |
 
