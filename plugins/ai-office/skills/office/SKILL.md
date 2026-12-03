@@ -52,6 +52,7 @@ Run independent tasks in parallel only when their files do not overlap (at most 
 - **done** needs a QA `PASS` with recorded commands, and for high-risk tasks a security `PASS`. Run `/ai-office:office-review <ID>` to apply these checks.
 - A task that fails 3 times goes to the CEO.
 - Anything needing CEO approval (scope, external action, paid service, secrets, destructive data, push, deploy, release): stop and ask in plain words. The safety hook also asks on its own.
+- **Dashboard messages:** context that starts "Message from the CEO, sent from the AI Office dashboard" is the CEO. Act on it. If it's for an agent that isn't running, pass it to that agent next time you run it (put it in the agent's prompt). If it changes scope, update the board and say so.
 
 ## 5. Report
 After each step, tell the CEO in a few lines: what moved on the board, the evidence, and what's next. Put the full detail in the board, not the chat.
