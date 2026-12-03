@@ -19,6 +19,7 @@ Required by MASTER_BUILD.md, Addendum §4.9 and §6. This file records what is i
 | Code Simplification | https://github.com/addyosmani/agent-skills | commit `57d90c8` | skill | none | none | MIT |
 | Code Review and Quality | https://github.com/addyosmani/agent-skills | commit `57d90c8` | skill | none | none | MIT |
 | UI UX Pro Max | https://github.com/nextlevelbuilder/ui-ux-pro-max-skill | commit `9ef93c0` (v2.15.0) | skill, **only** `ui-ux-pro-max` of the 7 the plugin bundles | none | none by default (`fetch-background.py` only builds Pexels search URLs) | MIT |
+| Impeccable | https://github.com/pbakaus/impeccable | tag `skill-v4.13.1` (commit 1fa36c1), engine 0.1.35 | plugin (1 skill + 5 agents) | SessionStart, PostToolUse (Edit\|Write), Stop: runs the native engine binary (open-source Rust, `crates/`), downloaded once from GitHub releases into `~/.impeccable/bin/` and **SHA-256 verified against `engine-checksums.txt`** (fails closed) | **Telemetry off** (`.impeccable/config.json`). This also disables the impeccable.style direction catalog fetch and the daily update check. | Apache-2.0 |
 | Playwright MCP (official) | https://github.com/microsoft/playwright-mcp | `@playwright/mcp@0.0.86` (`--headless --isolated`) | project MCP server (`.mcp.json`), enabled explicitly via `enabledMcpjsonServers` | none | Only the URLs the agent navigates to | Apache-2.0 |
 
 Skill pins and content hashes are in `skills-lock.json`. The installed skill files were diffed against the reviewed commits and are byte-identical.
@@ -49,14 +50,14 @@ The spec writes `superpowers@claude-plugins-official`, but Superpowers was alrea
 
 | Tool | Reason | When to revisit |
 |---|---|---|
-| Impeccable (`pbakaus/impeccable` 4.13.1) | Optional. Its hooks run a downloaded prebuilt binary (from GitHub releases, checksum-pinned) after **every** Edit/Write and on Stop. That would hit backend and docs work too, and the spec says "not backend tasks". | Phase 2 (dashboard): install at `--scope local` only for frontend sessions, after reviewing the engine release. |
 | `lackeyjb/playwright-skill` | Community wrapper. It would duplicate the official Playwright MCP chosen above. | Only if the MCP proves insufficient. |
 | Rest of the UI UX Pro Max plugin (banner-design, brand, slides, …) | Not needed. The spec calls for a curated set. | n/a |
 
 ## 3. Mode policy (Addendum §3)
 
 - **Ponytail Full is the default communication and engineering mode.** Its SessionStart and SubagentStart hooks apply it to the main session and to subagents. Use `/ponytail ultra` for architecture, DB, security and release decisions, and `/ponytail-review` or `/ponytail-audit` for reviews.
-- **Caveman is installed but defaults to OFF** (`.caveman.json` → `"defaultMode": "off"`), so it never competes with Ponytail as always-on. Turn it on per session (`/caveman`) only for low-risk routine work. Never use it for specs, ADRs, security findings, user docs or audit reports.
+- **Caveman is ON by default at the base `caveman` level** (`.caveman.json` → `"defaultMode": "caveman"`). The CEO overrode the spec's "selective use" default on 2026-12-03 to cut token use. Ponytail governs *what* gets built, and Caveman governs *how terse* the chat replies are. Both were verified active together. The skill's own rules switch to plain prose for security warnings and irreversible actions. Per the spec, say `stop caveman` before writing specs, ADRs, security findings, user docs or audit reports. Don't use `ultracave`/`megacave` by default.
+- **Impeccable** hooks run on every Edit/Write but only report on UI files (HTML/CSS/JSX…). They stay silent for backend and docs edits (verified: no output on a docs-only repo).
 - **Duplicate to be aware of:** the Anthropic `code-simplifier` plugin (agent) and the addyosmani `code-simplification` skill both exist. The skill is the designated tool, and the agent is a fallback.
 
 ## 4. Role → skill assignment (Addendum §5)
@@ -69,7 +70,7 @@ The agent definition files in `.claude/agents/` are built in Phase 1. Each one w
 | product-manager, business-analyst | superpowers:brainstorming |
 | solution-architect, database-architect | ponytail (ultra), engineering:architecture |
 | technical-researcher | (built-in research tools) |
-| frontend-developer | ui-ux-pro-max, Playwright MCP, superpowers:test-driven-development |
+| frontend-developer | ui-ux-pro-max, impeccable, Playwright MCP, superpowers:test-driven-development |
 | backend-developer, database-developer, integration-engineer | superpowers:test-driven-development, code-simplification |
 | code-simplifier | code-simplification |
 | code-reviewer | ponytail-review, code-review-and-quality |
@@ -90,6 +91,8 @@ The agent definition files in `.claude/agents/` are built in Phase 1. Each one w
 | Security Audit can run and produce a report | **PARTIAL** | The skill's own validators pass (`validate-findings.test.cjs` 34/34, `validate-coverage-ledger.test.cjs` 31/31). A full audit has **not** been run because the repo has no application code yet. Run it at Phase 1 baseline. |
 | Review and simplification skills invocable | **VERIFIED (discoverable)** | Listed in the headless session. Exercise them on the first real diff in Phase 1. |
 | Testing skill runs a real test against a local app | **VERIFIED (against smoke page)** | `scripts/verify/playwright-mcp-smoke.mjs` drives the pinned MCP over JSON-RPC: navigate → snapshot → click → DOM changed. Result: `{"title":true,"heading":true,"clickChangedHeading":true}`, exit 0. Re-run against the dashboard once it exists. |
+| Impeccable works | **VERIFIED** | Skill `impeccable:impeccable` discoverable. Engine 0.1.35 sha256 `a11f6e…8334` matches the manifest. PostToolUse hook on a deliberately flawed HTML page reported 5 findings (low-contrast ×2, undersized-ui-text, overused-font, …). |
+| Caveman + Ponytail both active | **VERIFIED** | Headless session showed `PONYTAIL MODE ACTIVE — level: full` and `CAVEMAN MODE ACTIVE — mode: caveman`. |
 | Every agent has a skill assignment | **DOCUMENTED** | §4. Becomes VERIFIED when `.claude/agents/*.md` are created (Phase 1). |
 | Office works if optional skills are removed | **NOT_STARTED** | Test after the agents exist: disable caveman, cloudflare and ui-ux-pro-max and re-run the agent smoke tests. |
 
@@ -109,7 +112,8 @@ node scripts/verify/playwright-mcp-smoke.mjs http://127.0.0.1:8765/smoke-page.ht
 ## 7. Open items / risks
 
 1. **Cloudflare plugin installed without a decided need.** The spec says install it "if this project will use Cloudflare". It costs about 2.3k always-on tokens per session. Disable it if Cloudflare isn't chosen in Phase 0.
-2. **Caveman costs about 2k always-on tokens** for skill listings even while off. Disable it if it goes unused.
+2. **Caveman's ~2k always-on tokens** (skill listings) are overhead. It pays off only if terse replies save more than that per session, which is likely over long sessions. Check with `/caveman-stats`.
+6. **Impeccable telemetry is off**, so new designs won't get impeccable.style catalog directions. Re-enable only with CEO approval (`"telemetry": true`).
 3. **Unverified:** whether Claude Code honours a commit SHA as the marketplace `ref` on a *fresh* clone. The copy installed here is verified to be at that commit.
 4. **Caveman install note:** "packages it lists were not installed (pnpm/yarn lockfile)". This doesn't affect the hooks, which are dependency-free and ran cleanly in the headless session. Only optional sub-tools like `caveman-explore` and `caveman-learn` may be affected.
 5. **The Playwright MCP needs a local Chromium** on the CEO's machine (`npx playwright install chromium`). The cloud container has one preinstalled.

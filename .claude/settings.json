@@ -1,8 +1,12 @@
 {
+  "enabledMcpjsonServers": [
+    "playwright"
+  ],
   "enabledPlugins": {
     "ponytail@ponytail": true,
     "caveman@caveman": true,
-    "cloudflare@cloudflare": true
+    "cloudflare@cloudflare": true,
+    "impeccable@impeccable": true
   },
   "extraKnownMarketplaces": {
     "ponytail": {
@@ -25,9 +29,13 @@
         "repo": "cloudflare/skills",
         "ref": "47dfc2ce969bf62acf8bc231198ade4bb02712e0"
       }
+    },
+    "impeccable": {
+      "source": {
+        "source": "github",
+        "repo": "pbakaus/impeccable",
+        "ref": "skill-v4.13.1"
+      }
     }
-  },
-  "enabledMcpjsonServers": [
-    "playwright"
-  ]
+  }
 }
