@@ -32,7 +32,7 @@ Phase 0 plan: CEO said "proceed" on 2026-12-03 (taken as approval of D5). D1–D
 |---|---|---|
 | P1-01 Backend scaffold (uv, FastAPI, ruff, mypy strict, pytest), deps locked in `backend/uv.lock` | VERIFIED | `ruff check` all passed. `ruff format --check` 12 files ok. `mypy app tests`: no issues in 11 files. |
 | P1-01 Compose stack bound to 127.0.0.1, no default password | VERIFIED | `docker compose up`: api ran `upgrade -> 0001`, `/healthz` `{"status":"ok"}`, `/readyz` `{"status":"ready"}` (real PG). Ports `127.0.0.1:8000`, `127.0.0.1:5432`. `compose config` fails without `POSTGRES_PASSWORD`. *(Sandbox note: built on a local CA-trusting base image because of this environment's egress proxy. The committed Dockerfile is unchanged.)* |
-| P1-01 CI workflow (`.github/workflows/ci.yml`) | IN_PROGRESS | YAML valid. **Not run yet:** needs the GitHub repo (D2). |
+| P1-01 CI workflow (`.github/workflows/ci.yml`) | VERIFIED | GitHub Actions run 47052875247 on `071bf02`: `completed success`. Log: ruff "All checks passed!", "12 files already formatted", mypy "no issues found in 11 source files", pytest "151 passed" (PG service set, so PG tests ran). |
 | P1-02 Models + Alembic migration for all 12 tables | VERIFIED | `tests/test_migrations.py`: up/down/up, models==migrations (no drift), DB rejects self-review + invalid status. All on **SQLite and PostgreSQL 16**: 3 PG tests passed, not skipped. |
 | P1-03 Task state machine (pure) | VERIFIED | `tests/test_statemachine.py`: all 121 (from, to) pairs + 17 gate-refusal cases + documented-lifecycle equality. Total suite **151 passed**. *Gap:* the optimistic-lock `version` column exists, but the 412-on-conflict behavior is tested with the transitions endpoint in P1-05. |
 
