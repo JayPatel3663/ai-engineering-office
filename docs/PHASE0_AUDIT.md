@@ -11,7 +11,7 @@
 | `.claude/settings.json` | Project plugins, pinned marketplaces, `enabledMcpjsonServers: [playwright]` | Good. Least privilege. |
 | `.claude/skills/` | security-audit, code-simplification, code-review-and-quality, ui-ux-pro-max (hash-locked) | Good |
 | `.mcp.json` | Playwright MCP 0.0.86 | Good |
-| Git | Local repo, 5 commits, **no remote** | Risk R2. Needs a GitHub repo (D2). |
+| Git | Local repo, **no remote** | Risk R2. Needs a GitHub repo (D2). |
 | Unsafe items | None found. No secrets, no exposed ports, no CI. | – |
 
 ## 2. Claude Code environment
