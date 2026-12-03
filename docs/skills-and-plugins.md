@@ -20,6 +20,7 @@ Required by MASTER_BUILD.md, Addendum §4.9 and §6. This file records what is i
 | Code Review and Quality | https://github.com/addyosmani/agent-skills | commit `57d90c8` | skill | none | none | MIT |
 | UI UX Pro Max | https://github.com/nextlevelbuilder/ui-ux-pro-max-skill | commit `9ef93c0` (v2.15.0) | skill, **only** `ui-ux-pro-max` of the 7 the plugin bundles | none | none by default (`fetch-background.py` only builds Pexels search URLs) | MIT |
 | Impeccable | https://github.com/pbakaus/impeccable | tag `skill-v4.13.1` (commit 1fa36c1), engine 0.1.35 | plugin (1 skill + 5 agents) | SessionStart, PostToolUse (Edit\|Write), Stop: runs the native engine binary (open-source Rust, `crates/`), downloaded once from GitHub releases into `~/.impeccable/bin/` and **SHA-256 verified against `engine-checksums.txt`** (fails closed) | **Telemetry off** (`.impeccable/config.json`). This also disables the impeccable.style direction catalog fetch and the daily update check. | Apache-2.0 |
+| gstack (Garry Tan) | https://github.com/garrytan/gstack | tag `v1.106.5.0` (commit 6749a1b), **user scope** `~/.claude/skills/gstack`: upstream supports only this; reproduce with `scripts/install-gstack.sh` | Core-10 skills (office-hours, autoplan, plan-ceo-review, plan-eng-review, review, qa, gstack-ship, careful, freeze, unfreeze) + gstack-upgrade | Writes 3 hooks into `~/.claude/settings.json` (backup kept): **PreToolUse destructive guard** (local pattern match), Stop skill-contract, Stop timeline. Question-logging hooks skipped (`--no-plan-tune-hooks`). | **telemetry off, update_check false, codex_reviews disabled** (set *before* setup). Team mode not used: it adds a network auto-update hook, which breaks pinning (§4.10). | MIT |
 | Playwright MCP (official) | https://github.com/microsoft/playwright-mcp | `@playwright/mcp@0.0.86` (`--headless --isolated`) | project MCP server (`.mcp.json`), enabled explicitly via `enabledMcpjsonServers` | none | Only the URLs the agent navigates to | Apache-2.0 |
 
 Skill pins and content hashes are in `skills-lock.json`. The installed skill files were diffed against the reviewed commits and are byte-identical.
@@ -73,7 +74,7 @@ The agent definition files in `.claude/agents/` are built in Phase 1. Each one w
 | frontend-developer | ui-ux-pro-max, impeccable, Playwright MCP, superpowers:test-driven-development |
 | backend-developer, database-developer, integration-engineer | superpowers:test-driven-development, code-simplification |
 | code-simplifier | code-simplification |
-| code-reviewer | ponytail-review, code-review-and-quality |
+| code-reviewer | ponytail-review, code-review-and-quality, gstack `/review` |
 | qa-engineer | superpowers:test-driven-development, Playwright MCP, superpowers:verification-before-completion |
 | security-auditor | security-audit (independent verification required) |
 | performance-engineer | code-review-and-quality (perf checklist) |
@@ -92,6 +93,7 @@ The agent definition files in `.claude/agents/` are built in Phase 1. Each one w
 | Review and simplification skills invocable | **VERIFIED (discoverable)** | Listed in the headless session. Exercise them on the first real diff in Phase 1. |
 | Testing skill runs a real test against a local app | **VERIFIED (against smoke page)** | `scripts/verify/playwright-mcp-smoke.mjs` drives the pinned MCP over JSON-RPC: navigate → snapshot → click → DOM changed. Result: `{"title":true,"heading":true,"clickChangedHeading":true}`, exit 0. Re-run against the dashboard once it exists. |
 | Impeccable works | **VERIFIED** | Skill `impeccable:impeccable` discoverable. Engine 0.1.35 sha256 `a11f6e…8334` matches the manifest. PostToolUse hook on a deliberately flawed HTML page reported 5 findings (low-contrast ×2, undersized-ui-text, overused-font, …). |
+| gstack works | **VERIFIED (except browser)** | `gstack-doctor`: 11 ok, 0 fail (2 "not configured" = privacy settings we disabled). Core-10 skills discoverable. Destructive guard returned `ask` for `rm -rf /var/lib/postgresql` and allowed `ls -la`. **gstack's own Chromium bootstrap failed in the cloud container**, so `/qa` and `/browse` can't drive a browser here. Use the Playwright MCP, or re-run setup on a machine with network access to its browser download. |
 | Caveman + Ponytail both active | **VERIFIED** | Headless session showed `PONYTAIL MODE ACTIVE — level: full` and `CAVEMAN MODE ACTIVE — mode: caveman`. |
 | Every agent has a skill assignment | **DOCUMENTED** | §4. Becomes VERIFIED when `.claude/agents/*.md` are created (Phase 1). |
 | Office works if optional skills are removed | **NOT_STARTED** | Test after the agents exist: disable caveman, cloudflare and ui-ux-pro-max and re-run the agent smoke tests. |
@@ -113,7 +115,9 @@ node scripts/verify/playwright-mcp-smoke.mjs http://127.0.0.1:8765/smoke-page.ht
 
 1. **Cloudflare plugin installed without a decided need.** The spec says install it "if this project will use Cloudflare". It costs about 2.3k always-on tokens per session. Disable it if Cloudflare isn't chosen in Phase 0.
 2. **Caveman's ~2k always-on tokens** (skill listings) are overhead. It pays off only if terse replies save more than that per session, which is likely over long sessions. Check with `/caveman-stats`.
-6. **Impeccable telemetry is off**, so new designs won't get impeccable.style catalog directions. Re-enable only with CEO approval (`"telemetry": true`).
+6. **gstack overlaps** with Superpowers (planning), Ponytail-review and code-review-and-quality (review), and Playwright (QA). Routing rule: gstack `/plan-eng-review` and `/plan-ceo-review` for plan challenges, gstack `/review` as an *extra* review lens, never the only gate. gstack `/gstack-ship` must **not** be used to push or deploy without CEO approval (release gate).
+7. **gstack is user-scoped**, so it is not committed in this repo. Each machine runs `scripts/install-gstack.sh`.
+8. **Impeccable telemetry is off**, so new designs won't get impeccable.style catalog directions. Re-enable only with CEO approval (`"telemetry": true`).
 3. **Unverified:** whether Claude Code honours a commit SHA as the marketplace `ref` on a *fresh* clone. The copy installed here is verified to be at that commit.
 4. **Caveman install note:** "packages it lists were not installed (pnpm/yarn lockfile)". This doesn't affect the hooks, which are dependency-free and ran cleanly in the headless session. Only optional sub-tools like `caveman-explore` and `caveman-learn` may be affected.
 5. **The Playwright MCP needs a local Chromium** on the CEO's machine (`npx playwright install chromium`). The cloud container has one preinstalled.
