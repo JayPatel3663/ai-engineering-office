@@ -113,11 +113,11 @@ node scripts/verify/playwright-mcp-smoke.mjs http://127.0.0.1:8765/smoke-page.ht
 
 ## 7. Open items / risks
 
-1. **Cloudflare plugin installed without a decided need.** The spec says install it "if this project will use Cloudflare". It costs about 2.3k always-on tokens per session. Disable it if Cloudflare isn't chosen in Phase 0.
+1. **Cloudflare Skills plugin:** kept on the CEO's priority list (2026-12-03). It costs about 2.3k always-on tokens per session, and its MCP stays unconnected until the CEO approves a Cloudflare login.
 2. **Caveman's ~2k always-on tokens** (skill listings) are overhead. It pays off only if terse replies save more than that per session, which is likely over long sessions. Check with `/caveman-stats`.
-6. **gstack overlaps** with Superpowers (planning), Ponytail-review and code-review-and-quality (review), and Playwright (QA). Routing rule: gstack `/plan-eng-review` and `/plan-ceo-review` for plan challenges, gstack `/review` as an *extra* review lens, never the only gate. gstack `/gstack-ship` must **not** be used to push or deploy without CEO approval (release gate).
-7. **gstack is user-scoped**, so it is not committed in this repo. Each machine runs `scripts/install-gstack.sh`.
-8. **Impeccable telemetry is off**, so new designs won't get impeccable.style catalog directions. Re-enable only with CEO approval (`"telemetry": true`).
 3. **Unverified:** whether Claude Code honours a commit SHA as the marketplace `ref` on a *fresh* clone. The copy installed here is verified to be at that commit.
 4. **Caveman install note:** "packages it lists were not installed (pnpm/yarn lockfile)". This doesn't affect the hooks, which are dependency-free and ran cleanly in the headless session. Only optional sub-tools like `caveman-explore` and `caveman-learn` may be affected.
 5. **The Playwright MCP needs a local Chromium** on the CEO's machine (`npx playwright install chromium`). The cloud container has one preinstalled.
+6. **gstack overlaps** with Superpowers (planning), Ponytail-review and code-review-and-quality (review), and Playwright (QA). Routing rule: gstack `/plan-eng-review` and `/plan-ceo-review` for plan challenges, gstack `/review` as an *extra* review lens, never the only gate. gstack `/gstack-ship` must **not** be used to push or deploy without CEO approval (release gate).
+7. **gstack is user-scoped**, so it is not committed in this repo. Each machine runs `scripts/install-gstack.sh`.
+8. **Impeccable telemetry is off**, so new designs won't get impeccable.style catalog directions. Re-enable only with CEO approval (`"telemetry": true`).
