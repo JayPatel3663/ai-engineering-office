@@ -1,0 +1,33 @@
+# Decisions and Assumptions
+
+## ADRs (proposed in Phase 0, take effect on CEO approval)
+
+| ADR | Decision | Why | Alternatives rejected |
+|---|---|---|---|
+| ADR-001 | Separate control plane (FastAPI + Postgres) from execution plane (worker). The dashboard reads only from the API. | The spec requires that the dashboard never invents status and that state survives restarts | Chat-driven status (spec forbids), file-based state |
+| ADR-002 | One `AgentBackend` interface. **Default backend = Claude Code CLI subprocess** under the CEO's existing login. Agent SDK optional. | Runs on the existing subscription with no paid extras (budget rule). Proven headless here. The SDK may need a billed API key (D1). | SDK-only (possible extra cost); Managed Agents (paid, hosted elsewhere, project code leaves the machine) |
+| ADR-003 | PostgreSQL in Compose; SQLite only for unit tests and quick local dev | Spec. `SKIP LOCKED` + triggers need PG. | SQLite everywhere |
+| ADR-004 | **No Redis** until a measured need | DB lease queue is enough at ≤3 concurrent runs. Fewer moving parts. | Redis/Celery from day one |
+| ADR-005 | Git worktree per task + diff-scope enforcement + Claude Code sandbox. Containers later. | Cheap, fast, auditable isolation now. Spec allows worktrees. | Container-per-run immediately (heavier, Phase 5) |
+| ADR-006 | Gated actions: deny-by-default via PreToolUse hook → approval request. Never "ask and wait inside the agent". | Headless sessions can't prompt. Deny-and-resume is safe and auditable. | Interactive permission prompts |
+| ADR-007 | Success computed by the worker (exit codes, diff, tests), never parsed from model prose | Spec: "never infer success from a model statement" | Trusting the agent's report |
+| ADR-008 | Local-only (127.0.0.1) until Phase 5 hardening + CEO approval | Spec security section | Exposed dev server |
+| ADR-009 | Default communication: Ponytail Full + Caveman (base level). Stop caveman for specs, ADRs, security and audit docs. | CEO override 2026-12-03 for token savings | Caveman off (spec default) |
+
+## Assumptions (change if wrong)
+
+- A1. Single human user (the CEO). RBAC has `ceo` and `viewer` roles, extensible later.
+- A2. The Office runs on the CEO's own computer (Claude Desktop/Code installed, Docker available; Windows via WSL2). This cloud container is only for building it.
+- A3. Model: the worker uses Claude Code's default model unless the task template sets one. Cost is recorded from the CLI's result message.
+- A4. The first real project the Office builds is the Office itself (dogfooding), starting Phase 3.
+- A5. Python 3.12+, Node 22 LTS. Exact dependency versions pinned in lockfiles at implementation time.
+
+## Decisions needed from the CEO
+
+| ID | Question | Recommendation |
+|---|---|---|
+| **D1** | Agent runs on your **Claude subscription login** (CLI backend, no extra cost) or a **separately billed API key** (Agent SDK)? | **CLI + subscription** now. Keep the SDK as optional backend B. |
+| **D2** | Where should the code live? This cloud container is temporary, so it needs a GitHub repo to push to. | Create an empty private repo (e.g. `ai-engineering-office`) and give me its name |
+| **D3** | GitHub integration in Phase 4 (PRs from agents, gated)? | Yes, with a fine-grained token scoped to the one repo. Later. |
+| **D4** | Will client projects deploy to Cloudflare? (decides whether cloudflare:* skills get assigned and connected) | Decide per project. Keep the plugin, stay unconnected. |
+| **D5** | Approve this Phase 0 plan and start **Phase 1, milestone 1** (P1-01 → P1-03)? | Yes |
