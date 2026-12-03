@@ -36,6 +36,7 @@ Run the `operations-director` agent on the request. For a new product, run `prod
 | Performance | performance-engineer → developer → qa-engineer |
 | Risk high (auth, payments, secrets, user data) | add security-auditor before done |
 | Release | `/ai-office:office-ship` |
+| Tangled or messy codebase (copies of logic, hidden coupling, dead code) | Suggest the CEO run `/ai-office:untangle-codebase` on a new branch, with tests passing first. Only the CEO can start it. |
 
 Run independent tasks in parallel only when their files do not overlap (at most 3 at once). Give each agent: task ID, objective, the files it may touch, acceptance criteria, and the outputs of the tasks it depends on.
 

@@ -28,6 +28,7 @@ It runs on your Claude subscription, on your computer. There's no server and no 
 | `/ai-office:office-status` | What's done, in progress, blocked, and what needs you |
 | `/ai-office:office-review <task ID>` | Runs the tests, independent review, QA and (if risky) security audit before a task can be done |
 | `/ai-office:office-ship` | Release checklist, notes and rollback plan, then asks you before any push or deploy |
+| `/ai-office:untangle-codebase [area]` | Deep cleanup of the whole codebase: finds copied logic, hidden and needless coupling, dead code and one-off special cases, redesigns them, and keeps going until nothing worth fixing is left. Run it on a new branch with passing tests. |
 
 The board lives in `.ai-office/board.md` and the history in `.ai-office/log.md` in your project.
 
@@ -44,6 +45,17 @@ The board lives in `.ai-office/board.md` and the history in `.ai-office/log.md` 
 | Docs | documentation-writer |
 
 Reviewers, QA and auditors cannot edit files. Nobody reviews their own work.
+
+## Untangle (third-party)
+
+`untangle-codebase` comes from [caldoai/skills](https://github.com/caldoai/skills) (MIT). It is bundled unchanged; see `skills/untangle-codebase/SOURCE.md` for the commit and hash. Only you can start it.
+
+It's a large refactor that keeps going until done, so:
+- Start it on a new git branch.
+- Make sure your tests pass first.
+- Review the result before merging.
+
+It asks you whether to also remove useless comments and tests.
 
 ## Safety hook
 
