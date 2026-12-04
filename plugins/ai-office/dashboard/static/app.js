@@ -103,6 +103,7 @@
     body.appendChild(el("div", "doing", doingText(a)));
     var foot = el("div", "foot");
     foot.appendChild(badge(a.status));
+    if (a.model) foot.appendChild(el("span", "badge model", a.model + (a.effort ? " · " + a.effort : "")));
     if (a.actions) foot.appendChild(el("span", "badge", plural(a.actions, "action", "actions")));
     if (a.tasks.length) foot.appendChild(el("span", "badge", plural(a.tasks.length, "task", "tasks")));
     if (a.last && a.status !== "off") foot.appendChild(el("span", "badge", ago(a.last.ts)));
@@ -257,7 +258,7 @@
     var line = el("div");
     line.appendChild(badge(a.status));
     line.appendChild(document.createTextNode(" "));
-    line.appendChild(el("span", "muted small", area ? area.label : "Orchestrator"));
+    line.appendChild(el("span", "muted small", (area ? area.label : "Orchestrator") + (a.model ? " · " + a.model + (a.effort ? " / " + a.effort + " effort" : "") : "")));
     t.appendChild(line);
     head.appendChild(t);
     body.appendChild(head);

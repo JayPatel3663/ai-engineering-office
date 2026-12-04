@@ -15,6 +15,7 @@ import json
 import os
 import re
 import secrets
+import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -136,3 +137,53 @@ def sign(msg: Dict[str, Any], key: bytes) -> str:
 
 def verify(msg: Dict[str, Any], key: Optional[bytes]) -> bool:
     return bool(key) and hmac.compare_digest(str(msg.get("sig", "")), sign(msg, key))  # type: ignore[arg-type]
+
+
+# ---------- approval lock ----------
+# Until the CEO's own prompt says "go" (or similar), edits outside .ai-office/ ask the CEO.
+# Only a prompt the CEO typed can unlock it (UserPromptSubmit), and it relocks when the turn ends.
+APPROVAL_TTL = 6 * 3600
+_WORDS = r"go|go ahead|yes|yep|yeah|approve|approved|ok|okay|proceed|do it|lgtm|ship it|sounds good|looks good|confirm|confirmed"
+_APPROVE = re.compile(rf"(?<![\w'])({_WORDS})(?![\w'])", re.IGNORECASE)
+_NEGATED = re.compile(rf"\b(don'?t|do not|not|no|never|wait|stop|hold|before)\s+(\w+\s+)?({_WORDS})\b", re.IGNORECASE)
+_ONE_SHOT = re.compile(r"\b(go ahead without asking|no need to ask|don'?t ask|without asking|just do it)\b", re.IGNORECASE)
+
+
+def is_approval(prompt: str) -> bool:
+    text = " ".join(str(prompt).split())
+    if _ONE_SHOT.search(text):
+        return True
+    if len(text) > 300 or _NEGATED.search(text):
+        return False
+    return bool(_APPROVE.search(text))
+
+
+def config(office: Path) -> Dict[str, Any]:
+    try:
+        data = json.loads((office / "config.json").read_text())
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def strict(office: Path) -> bool:
+    return config(office).get("approval", "strict") != "off"
+
+
+def approved(office: Path) -> bool:
+    try:
+        data = json.loads((office / "approval.json").read_text())
+        return time.time() - float(data.get("ts", 0)) < APPROVAL_TTL
+    except (OSError, ValueError, AttributeError):
+        return False
+
+
+def set_approval(office: Path) -> None:
+    (office / "approval.json").write_text(json.dumps({"ts": time.time()}))
+
+
+def clear_approval(office: Path) -> None:
+    try:
+        (office / "approval.json").unlink()
+    except OSError:
+        pass

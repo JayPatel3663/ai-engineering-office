@@ -37,6 +37,26 @@
 - Activity is local, redacted text. It is not proof of work. The gates still need recorded commands and exit codes.
 - Delivery happens at the next tool call or prompt. A session that is idle gets the message when the CEO next types.
 
+## ADR-012: Strict and lean by default (2026-12-04, CEO request)
+
+**Context.** The CEO reported three problems:
+- High token use and slow answers.
+- Assumptions made instead of questions. Asked for "remove shadow, add spotlight", the office picked a yellow glow itself.
+- Edits made without approval.
+
+**Decision.**
+- The orchestrator answers plain questions directly. For changes it writes an exact plan, turns every unspecified choice into a question, and sizes the work. Small jobs are done directly, medium ones by one developer and one reviewer, and only large or risky jobs get the full team.
+- Agents are generated from one table (`tools/build_agents.py`). They share strict rules (do only the brief, return `needs_decision` instead of choosing, cite evidence) and a short report format, and they no longer pull in design or process skills.
+- Each agent has a default `model` and `effort`. `/ai-office:office-models` writes per-project overrides, which the orchestrator passes in each Agent call.
+- **Approval lock:** in an office project, `gate.py` asks before edits outside `.ai-office/` until the CEO's own prompt contains an approval word. `UserPromptSubmit` sets the approval and `Stop` clears it.
+
+**Evidence.** On the same request in a test project, 0.3 cost $1.09 and took 103 s without finishing; it chose its own colours and added a border and a test file. 0.4 cost $0.73 and took 34 s to finish, asked about style, colour and timing, and changed exactly one line as chosen.
+
+**Consequences.**
+- One extra round trip (plan, then "go") for every change. That's the intent.
+- The lock only covers Edit/Write/MultiEdit/NotebookEdit. A shell command that writes a file isn't caught (R10).
+- Most of the remaining per-message cost comes from other installed plugins (about 51k tokens in the measured setup), which the CEO controls. The README says so.
+
 ## Assumptions (change if wrong)
 
 - A1. Single human user (the CEO). RBAC has `ceo` and `viewer` roles, extensible later.

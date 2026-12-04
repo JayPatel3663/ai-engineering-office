@@ -1,17 +1,17 @@
 ---
 name: office-review
-description: Decide whether a task on the office board may be marked done, using real evidence - run the tests, get an independent code review, QA and (for risky work) a security audit. Use for "office review", "is this done", "close task", "/ai-office:office-review <task ID>".
+description: Decide whether a task on the office board may be marked done, using real evidence (tests, independent review, QA and security for risky work). Use for "office review", "is this done", "/ai-office:office-review <task ID>".
+argument-hint: "<task ID>"
 ---
 
 # Office review gate
 
-Argument: a task ID from `.ai-office/board.md` (or "all in testing").
+For task `$ARGUMENTS` on `.ai-office/board.md`:
 
-For the task:
-1. **Tests, run by you.** Find the project's test command (package.json, pyproject, Makefile, CI config). Run it. Record command and exit code in the Evidence column. Non-zero means FAIL: move the task to `changes_requested` and stop.
-2. **Independent review.** Run the `code-reviewer` agent on the task's diff. It must not be the agent that wrote it. `REQUEST_CHANGES` → `changes_requested` with the findings.
-3. **QA.** Run the `qa-engineer` agent with the task's acceptance criteria. Every criterion needs a recorded PASS.
-4. **Security.** If the task touches auth, payments, secrets, user data, file uploads or external input from the network, run the `security-auditor` agent. Critical or High findings → `changes_requested`.
-5. Only when 1-4 all pass, move the task to `done`, write the evidence (commands + exit codes + decisions) on the board, and log it.
+1. **Run the tests yourself.** Use the project's test command (package.json, pyproject, Makefile or CI config). Record the command and exit code in Evidence. A non-zero exit moves the task to `changes_requested`. Stop there.
+2. **Review.** Brief `code-reviewer` with the task's approved spec and its diff. It can't be the agent that wrote the code. `CHANGES` moves the task to `changes_requested`.
+3. **QA**, if the task changes behaviour: brief `qa-engineer` with the acceptance checks. Every check needs a recorded PASS.
+4. **Security**, if the task touches auth, payments, secrets, user data, uploads or network input: brief `security-auditor`. Critical or High findings move the task to `changes_requested`.
+5. If steps 1-4 pass: move the task to `done`, write the evidence on the board and log it.
 
-Report to the CEO in a few lines: PASS or what blocked it, with the evidence.
+Report in at most 5 lines: PASS or what blocked it, with the evidence.
