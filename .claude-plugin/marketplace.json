@@ -9,7 +9,7 @@
   "plugins": [
     {
       "name": "ai-office",
-      "description": "20 specialist agents (plan, build, review, test, secure, release), an orchestrator skill, a task board and a safety hook that asks the CEO before risky commands.",
+      "description": "Strict, low-token team of 20 agents with per-agent models and effort. Exact change plans, questions instead of assumptions, no edits before the CEO says go. Task board, live dashboard, safety hook.",
       "source": "./plugins/ai-office",
       "category": "development"
     }

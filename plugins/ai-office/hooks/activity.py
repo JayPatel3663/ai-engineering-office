@@ -129,7 +129,7 @@ def handle(event: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     root = office.parent
     ignore = office / ".gitignore"
     if not ignore.exists():  # board.md and log.md are worth committing; the live files are not
-        ignore.write_text("activity.jsonl\ninbox.jsonl\ndelivered.jsonl\nrunning.json\n*.tmp\n.lock\n")
+        ignore.write_text("activity.jsonl\ninbox.jsonl\ndelivered.jsonl\nrunning.json\n*.tmp\n.lock\napproval.json\n")
     name = event.get("hook_event_name", "")
     agent = kit.short_agent(event.get("agent_type"))
     rec: Dict[str, Any] = {"ts": time.time(), "agent": agent}
@@ -157,7 +157,11 @@ def handle(event: Dict[str, Any]) -> Optional[Dict[str, Any]]:
             rec["target"] = kit.short_agent(inp.get("subagent_type") or "general-purpose")
     elif name == "UserPromptSubmit":
         rec.update(kind="prompt", detail="CEO: " + kit.redact(event.get("prompt", ""), 200))
+        if kit.is_approval(event.get("prompt", "")):
+            kit.set_approval(office)
+            rec["approved"] = True
     elif name == "Stop":
+        kit.clear_approval(office)  # each new change needs a new "go"
         if _running(office):
             _set_running(office, {})  # a stopped session has no live subagents
         rec.update(kind="idle", detail="Waiting for the CEO")

@@ -7,12 +7,18 @@ Reads the tool call as JSON on stdin and prints a permission decision:
           reading or editing secret files).
 - nothing: the call proceeds through Claude Code's normal permission rules.
 
+In a project with .ai-office/, edits also ask until the CEO's own prompt says "go" (see officekit).
+
 Fails closed: if the input cannot be read, it asks instead of allowing. Standard library only.
 """
 
 import json
 import re
 import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import officekit as kit  # noqa: E402
 
 I = re.IGNORECASE
 
@@ -65,7 +71,25 @@ def decide(event: dict) -> tuple[str, str] | None:
     path = str(inp.get("file_path") or inp.get("notebook_path") or "")
     if path and SECRET_FILE.search(path):
         return "ask", f"AI Office gate: CEO approval needed (edits secret file {path})."
+    if tool in EDIT_TOOLS and path:
+        office = kit.find_office(event.get("cwd", ""))
+        if office and kit.strict(office) and not kit.approved(office) and not _inside(path, office, event.get("cwd", "")):
+            return "ask", ("AI Office gate: no approved change plan yet. Allow only if you meant this edit; "
+                           "otherwise deny and reply \"go\" to the plan first.")
     return None
+
+
+EDIT_TOOLS = {"Edit", "Write", "MultiEdit", "NotebookEdit"}
+
+
+def _inside(path: str, office: Path, cwd: str) -> bool:
+    p = Path(path)
+    p = p if p.is_absolute() else Path(cwd or ".") / p
+    try:
+        p.resolve().relative_to(office.resolve())
+        return True
+    except ValueError:
+        return False
 
 
 def main() -> int:

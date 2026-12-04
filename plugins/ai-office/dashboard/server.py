@@ -162,7 +162,8 @@ def roster() -> List[Dict[str, str]]:
         name = meta.get("name", f.stem).strip()
         desc = meta.get("description", "").strip().strip('"')
         desc = re.split(r"(?<=\.)\s", desc, maxsplit=1)[0]
-        out.append({"name": name, "area": area_of.get(name, "development"), "description": desc[:200]})
+        out.append({"name": name, "area": area_of.get(name, "development"), "description": desc[:200],
+                    "model": meta.get("model", "inherit").strip(), "effort": meta.get("effort", "").strip()})
     order = [n for _, _, names in AREAS for n in names]
     out.sort(key=lambda a: order.index(a["name"]) if a["name"] in order else 99)
     return out
@@ -190,7 +191,14 @@ def team_state(office: Path, members: List[Dict[str, str]], tasks: List[Dict[str
         if e.get("kind") == "stop" and e.get("report"):
             report[a] = {"ts": e.get("ts"), "text": e["report"]}
 
-    def card(name: str, area: str, description: str) -> Dict[str, Any]:
+    try:
+        overrides = json.loads((office / "models.json").read_text())
+        overrides = overrides if isinstance(overrides, dict) else {}
+    except (OSError, ValueError):
+        overrides = {}
+
+    def card(name: str, area: str, description: str, model: str = "", effort: str = "") -> Dict[str, Any]:
+        o = overrides.get(name) if isinstance(overrides.get(name), dict) else {}
         le = last.get(name)
         fresh = bool(le) and now - float(le.get("ts", 0)) < STALE
         if name == "office":
@@ -203,6 +211,7 @@ def team_state(office: Path, members: List[Dict[str, str]], tasks: List[Dict[str
             status = "off"
         return {
             "name": name, "area": area, "description": description, "status": status,
+            "model": str(o.get("model") or model), "effort": str(o.get("effort") or effort),
             "last": {"ts": le.get("ts"), "detail": le.get("detail", "")} if le else None,
             "actions": actions.get(name, 0),
             "assignment": assignment.get(name),
@@ -211,7 +220,7 @@ def team_state(office: Path, members: List[Dict[str, str]], tasks: List[Dict[str
         }
 
     agents = [card("office", "office", "The orchestrator: plans, routes work to agents, enforces the gates.")]
-    agents += [card(m["name"], m["area"], m["description"]) for m in members]
+    agents += [card(m["name"], m["area"], m["description"], m.get("model", ""), m.get("effort", "")) for m in members]
     feed = [{"ts": e.get("ts"), "agent": e.get("agent", "office"), "kind": e.get("kind"), "detail": e.get("detail", ""),
              "report": e.get("report")} for e in events[-FEED:]]
     return {"agents": agents, "feed": list(reversed(feed)), "areas": [{"key": k, "label": l} for k, l, _ in AREAS]}
